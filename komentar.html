@@ -1,0 +1,225 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Komentar - PAUD ALMADINA</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #f8fafc;
+      color: #263445;
+      font-family: Arial, sans-serif;
+    }
+
+    .comment-wrapper {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 22px;
+      background: #ffffff;
+      border: 1px solid #e5eaf0;
+      border-radius: 14px;
+      box-shadow: 0 4px 18px rgba(0,0,0,.04);
+    }
+
+    .comment-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 18px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid #edf0f4;
+    }
+
+    .comment-icon {
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      background: #eaf2ff;
+      color: #2456a6;
+      font-size: 22px;
+    }
+
+    .comment-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .comment-description {
+      margin: 5px 0 0;
+      color: #778397;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    #disqus_thread {
+      min-height: 150px;
+    }
+
+    .comment-footer {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid #edf0f4;
+      color: #94a0af;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 8px;
+      }
+
+      .comment-wrapper {
+        padding: 15px;
+        border-radius: 10px;
+      }
+
+      .comment-title {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="comment-wrapper">
+
+    <header class="comment-header">
+      <div class="comment-icon">💬</div>
+      <div>
+        <h2 class="comment-title">Kolom Komentar</h2>
+        <p class="comment-description">
+          Silakan sampaikan komentar, saran,
+          dan pertanyaan Anda.
+        </p>
+      </div>
+    </header>
+
+    <div id="disqus_thread"></div>
+
+    <footer class="comment-footer">
+      PAUD TERPADU ALMADINA
+    </footer>
+
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var params = new URLSearchParams(
+        window.location.search
+      );
+
+      var shortname =
+        params.get("shortname") || "paud-almadina";
+
+      var pageUrl =
+        params.get("url") ||
+        document.referrer ||
+        window.location.href;
+
+      var pageTitle = params.get("title") || "";
+
+      // Validasi shortname Disqus
+      if (!/^[a-z0-9-]+$/i.test(shortname)) {
+        shortname = "paud-almadina";
+      }
+
+      // Validasi URL halaman
+      try {
+        var parsedUrl = new URL(pageUrl);
+
+        if (
+          parsedUrl.protocol !== "https:" &&
+          parsedUrl.protocol !== "http:"
+        ) {
+          throw new Error("Invalid URL");
+        }
+
+        pageUrl = parsedUrl.href;
+
+      } catch (error) {
+        pageUrl = document.referrer ||
+                  window.location.href;
+      }
+
+      // Komunikasi ukuran iframe dengan AMP
+      window.addEventListener("message", function (event) {
+        if (!event.data) return;
+
+        var msg;
+
+        try {
+          msg = typeof event.data === "string"
+            ? JSON.parse(event.data)
+            : event.data;
+        } catch (error) {
+          return;
+        }
+
+        if (
+          !msg ||
+          msg.name !== "resize" ||
+          !msg.data
+        ) {
+          return;
+        }
+
+        var height = Number(msg.data.height);
+
+        if (
+          !Number.isFinite(height) ||
+          height < 100 ||
+          height > 10000
+        ) {
+          return;
+        }
+
+        window.parent.postMessage({
+          sentinel: "amp",
+          type: "embed-size",
+          height: Math.ceil(height)
+        }, "*");
+      }, false);
+
+      // Konfigurasi Disqus
+      window.disqus_config = function () {
+        this.page.url = pageUrl;
+
+        if (pageTitle) {
+          this.page.title = pageTitle;
+        }
+      };
+
+      // Memuat Disqus
+      var script = document.createElement("script");
+
+      script.src =
+        "https://" + shortname + ".disqus.com/embed.js";
+
+      script.setAttribute("data-timestamp", Date.now());
+
+      script.async = true;
+
+      document.head.appendChild(script);
+
+    })();
+  </script>
+
+</body>
+</html>
